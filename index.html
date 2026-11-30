@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CycloneTrack AI</title>
+<meta name="description" content="CycloneTrack AI: satellite-based cyclone detection, track and intensity forecasting with uncertainty. SIH26070, Ministry of Earth Sciences.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{background:#0E0805;margin:0}
+:root{
+  --bg:14 8 5; --fg:232 221 203; --accent:210 105 58; --ok:203 181 148;
+  --serif:'Instrument Serif',Georgia,serif; --sans:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth}
+body{color:rgb(var(--fg));font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+::selection{background:rgb(var(--accent)/.35)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid rgb(var(--accent));outline-offset:3px;border-radius:6px}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgb(var(--fg)/.5)}
+.glass{background:rgb(77 48 25/.38);border:1px solid rgb(232 221 203/.1);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* NAV */
+nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 18px;border-radius:999px;width:min(calc(100% - 32px),760px)}
+.logo{font-family:var(--serif);font-size:22px;letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
+.logo sup{font-family:var(--mono);font-size:9px;color:rgb(var(--accent));margin-left:3px;letter-spacing:.1em}
+nav .links{display:flex;gap:2px}
+nav .links a{font-size:13px;padding:8px 14px;border-radius:999px;color:rgb(var(--fg)/.7);transition:background .25s,color .25s}
+nav .links a:hover{background:rgb(232 221 203/.08);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:10px;border-radius:999px;font-size:14px;font-weight:500;padding:11px 22px;border:0;transition:transform .2s,background .25s}
+.pill:active{transform:scale(.97)}
+.pill.solid{background:#E8DDCB;color:#0E0805}
+.pill.solid:hover{background:#fff}
+.pill.solid i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#0E0805;color:#fff;font-style:normal;font-size:12px;transition:transform .25s}
+.pill.solid:hover i{transform:translateX(2px)}
+.pill.ghost{background:rgb(232 221 203/.06);border:1px solid rgb(232 221 203/.14)}
+.pill.ghost:hover{background:rgb(232 221 203/.12)}
+nav .pill{padding:9px 18px;font-size:13px}
+@media(max-width:700px){nav .links{display:none}}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(20px,5vw,64px) max(36px,env(safe-area-inset-bottom));overflow:hidden;isolation:isolate}
+#storm{position:absolute;right:-8vw;top:50%;transform:translateY(-52%);width:min(120vh,100vw,1100px);height:min(120vh,100vw,1100px);z-index:-1;pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgb(var(--bg)) 0%,rgb(var(--bg)/.8) 24%,transparent 55%),linear-gradient(0deg,rgb(var(--bg)) 0%,transparent 35%)}
+.badge{display:inline-flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:999px;font-size:13px;color:rgb(var(--fg)/.85);margin-bottom:26px}
+.badge b{font-weight:600;font-size:12px;background:#E8DDCB;color:#0E0805;border-radius:999px;padding:4px 12px}
+h1{font-weight:400;font-size:clamp(50px,9.4vw,150px);line-height:.92;letter-spacing:-.045em;margin:0;max-width:1100px}
+h1 .ln{display:block;overflow:hidden;padding-bottom:.08em}
+h1 .ln>span{display:block;transform:translateY(110%);animation:rise 1.1s var(--ease) forwards}
+h1 .ln:nth-child(2)>span{animation-delay:.12s}
+h1 em{font-family:var(--serif);font-style:italic;color:rgb(var(--fg)/.55);letter-spacing:-.04em;font-weight:400}
+@keyframes rise{to{transform:none}}
+.sub{max-width:34rem;margin:28px 0 34px;font-size:clamp(15px,1.5vw,18px);color:rgb(var(--fg)/.62);font-weight:300}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.fade{opacity:0;transform:translateY(22px);animation:up .9s var(--ease) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.strip{display:flex;gap:28px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid rgb(232 221 203/.1)}
+.strip div{display:flex;flex-direction:column;gap:2px}
+.strip b{font-weight:300;font-size:26px;letter-spacing:-.03em}
+.live{display:inline-flex;align-items:center;gap:8px}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:rgb(var(--ok));box-shadow:0 0 0 0 rgb(var(--ok)/.6);animation:ping 2.4s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* SECTIONS */
+section{position:relative;padding:clamp(80px,12vw,150px) clamp(20px,5vw,64px)}
+.wrap{max-width:1360px;margin:0 auto}
+.eyebrow{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.eyebrow::before{content:"";width:32px;height:1px;background:rgb(var(--fg)/.4)}
+h2{font-weight:400;font-size:clamp(34px,5.4vw,76px);line-height:.98;letter-spacing:-.04em;margin:0 0 20px;max-width:900px}
+h2 em{font-family:var(--serif);font-style:italic;color:rgb(var(--fg)/.55)}
+.lede{max-width:34rem;color:rgb(var(--fg)/.6);font-weight:300;font-size:17px;margin:0}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+html:not(.js) .rv{opacity:1;transform:none}
+
+/* DASHBOARD */
+.dash{margin-top:54px;display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:14px}
+.card{border-radius:24px;padding:20px;position:relative;overflow:hidden}
+.card h3{margin:0 0 14px;font-weight:500;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-family:var(--mono);color:rgb(var(--fg)/.5);display:flex;justify-content:space-between;align-items:center}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.big{font-weight:300;font-size:54px;letter-spacing:-.05em;line-height:1}
+.big small{font-size:16px;color:rgb(var(--fg)/.5);letter-spacing:0;margin-left:4px}
+.name{font-family:var(--serif);font-style:italic;font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid rgb(232 221 203/.16);color:rgb(var(--fg)/.75)}
+.tag.hot{border-color:rgb(var(--accent)/.6);color:rgb(var(--accent));background:rgb(var(--accent)/.1)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin-top:18px}
+.kv div span{display:block}
+.kv div b{font-weight:400;font-size:18px;letter-spacing:-.02em}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.checks li{display:grid;grid-template-columns:20px 1fr 40px;align-items:center;gap:10px;font-size:13px;color:rgb(var(--fg)/.8);opacity:0;transform:translateX(-8px);transition:all .6s var(--ease)}
+.checks.on li{opacity:1;transform:none}
+.checks li svg{color:rgb(var(--ok))}
+.checks li em{font-style:normal;font-family:var(--mono);font-size:11px;color:rgb(var(--fg)/.5);text-align:right}
+.bar{height:4px;border-radius:4px;background:rgb(232 221 203/.1);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:4px;background:rgb(var(--fg)/.85);transition:width .5s var(--ease)}
+.bar i.ac{background:rgb(var(--accent))}
+
+.mapcard{padding:0;display:flex;flex-direction:column}
+.maptop{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:16px 20px;flex-wrap:wrap}
+#map{display:block;width:100%;aspect-ratio:1.12/1;background:#120b06}
+.ctrl{padding:18px 20px 20px;border-top:1px solid rgb(232 221 203/.08);display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
+.play{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#E8DDCB;color:#0E0805;border:0;transition:transform .2s}
+.play:active{transform:scale(.94)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:rgb(232 221 203/.14);outline-offset:8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#E8DDCB;border:0;box-shadow:0 0 0 6px rgb(232 221 203/.1)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#E8DDCB;border:0;box-shadow:0 0 0 6px rgb(232 221 203/.1)}
+.hz{font-weight:300;font-size:34px;letter-spacing:-.04em;min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.alert{border-radius:24px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start;border:1px solid rgb(232 221 203/.1);background:rgb(232 221 203/.04);transition:all .5s var(--ease)}
+.alert.ri{border-color:rgb(var(--accent)/.55);background:rgb(var(--accent)/.1)}
+.alert svg{flex:none;margin-top:2px}
+.alert b{display:block;font-weight:500;font-size:15px;margin-bottom:2px}
+.alert p{margin:0;font-size:13px;color:rgb(var(--fg)/.65)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgb(var(--fg)/.4);text-align:left;padding:0 0 10px}
+td{padding:9px 0;border-top:1px solid rgb(232 221 203/.07);color:rgb(var(--fg)/.6);transition:color .3s}
+tr.sel td{color:#fff}
+tr.sel td:first-child{color:rgb(var(--accent))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 13px;border-radius:14px;font-size:12px;background:rgb(232 221 203/.04);border:1px solid rgb(232 221 203/.12);color:rgb(var(--fg)/.9);transition:all .25s;min-height:44px}
+.chip small{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:rgb(var(--fg)/.45)}
+.chip.off{opacity:.35;text-decoration:line-through}
+.chip:hover{border-color:rgb(232 221 203/.35)}
+.split{display:flex;height:8px;border-radius:8px;overflow:hidden;gap:3px;margin:6px 0 8px}
+.split i{display:block;height:100%;transition:width .5s var(--ease)}
+.note{font-size:12px;color:rgb(var(--fg)/.45);margin:14px 0 0}
+
+/* NOVELTY: five colour bands */
+.bands{margin-top:56px;display:flex;height:min(580px,72vh);border-radius:28px;overflow:hidden}
+.band{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:22px;min-width:0;transition:flex .65s var(--ease);cursor:pointer;outline-offset:-4px}
+.band.open{flex:2.8}
+.band .mono{color:inherit;opacity:.65}
+.band h4{margin:0;font-weight:400;font-size:clamp(20px,2.2vw,30px);letter-spacing:-.03em;line-height:1.08}
+.band p{margin:14px 0 0;font-size:14.5px;line-height:1.5;font-weight:300;opacity:0;max-height:0;overflow:hidden;transition:opacity .4s,max-height .6s var(--ease)}
+.band.open p{opacity:.88;max-height:220px}
+.band .hex{font-family:var(--mono);font-size:11px;letter-spacing:.12em;opacity:.55;margin-top:16px}
+.b1{background:#4D3019;color:#E8DDCB}
+.b2{background:#E8DDCB;color:#0E0805}
+.b3{background:#0E0805;color:#E8DDCB;box-shadow:inset 0 0 0 1px rgba(232,221,203,.18)}
+.b4{background:#CBB594;color:#0E0805}
+.b5{background:#9E8970;color:#0E0805}
+/* FLOW */
+.flow{margin-top:56px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.step{border-radius:20px;padding:18px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.step b{font-weight:400;font-size:18px;letter-spacing:-.02em;line-height:1.2}
+.step span.mono{font-size:10px}
+.step::after{content:"→";position:absolute;right:-14px;top:50%;transform:translateY(-50%);z-index:2;color:rgb(var(--fg)/.4);font-size:14px}
+.step:last-child::after{display:none}
+
+footer{padding:60px clamp(20px,5vw,64px) 40px;border-top:1px solid rgb(232 221 203/.1)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
+.mega{font-weight:500;font-size:clamp(60px,15vw,230px);letter-spacing:-.07em;line-height:.8;color:rgb(var(--fg)/.9);margin:50px 0 0;white-space:nowrap;overflow:hidden}
+
+@media(max-width:1180px){.dash{grid-template-columns:1fr 1fr}.mapcard{grid-column:1/-1;order:-1}}
+@media(max-width:760px){
+  .dash{grid-template-columns:1fr}
+  .bands{flex-direction:column;height:auto}.band{flex:none;min-height:120px}.band p{opacity:.88;max-height:none}
+  .flow{grid-template-columns:1fr 1fr}.step::after{display:none}
+  .ctrl{grid-template-columns:auto 1fr}.hz{grid-column:1/-1;text-align:left;font-size:28px}
+  .cta .pill{width:100%;justify-content:center}
+  #storm{right:-30vw;top:34%;opacity:.8}
+  .hero::after{background:linear-gradient(0deg,rgb(var(--bg)) 22%,rgb(var(--bg)/.55) 55%,transparent 80%)}
+  .strip{gap:18px}.strip b{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  h1 .ln>span,.fade{animation:none;transform:none;opacity:1}
+  .rv{opacity:1;transform:none;transition:none}
+  .live::before{animation:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<nav class="glass" aria-label="Main">
+  <a class="logo" href="#top">CycloneTrack<sup>AI</sup></a>
+  <div class="links">
+    <a href="#live">Dashboard</a>
+    <a href="#novelty">What's new</a>
+    <a href="#how">How it works</a>
+  </div>
+  <a class="pill solid" id="openTeam" href="team.html" target="_blank" rel="noopener" title="Team details (opens in a new tab)">Open <i>↗</i></a>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="storm" aria-hidden="true"></canvas>
+  <div>
+    <div class="badge glass fade" style="animation-delay:.1s"><b>SIH26070</b> Ministry of Earth Sciences</div>
+    <h1 aria-label="See the storm before it lands.">
+      <span class="ln"><span>See the storm</span></span>
+      <span class="ln"><span><em>before it lands.</em></span></span>
+    </h1>
+    <p class="sub fade" style="animation-delay:.6s">CycloneTrack AI reads satellite pictures, finds a cyclone early, and shows where it may go, how strong it may get, and how sure we are.</p>
+    <div class="cta fade" style="animation-delay:.75s">
+      <a class="pill solid" href="#live">Open dashboard <i>→</i></a>
+      <a class="pill ghost" href="#how">See how it works</a>
+    </div>
+    <div class="strip fade" style="animation-delay:.95s">
+      <div><b>72h</b><span class="mono">Forecast range</span></div>
+      <div><b>INSAT-3D/3DR</b><span class="mono">Satellite input</span></div>
+      <div><b>Track + Strength</b><span class="mono">Predicted together</span></div>
+      <div><span class="mono live">Demo data · Bay of Bengal</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="live">
+  <div class="wrap">
+    <div class="eyebrow mono rv">01 / Live dashboard</div>
+    <h2 class="rv">One screen. <em>Where, how strong, how sure.</em></h2>
+    <p class="lede rv">Drag the time slider. The map, the numbers and the alert all change together. This is a demo storm with made-up numbers.</p>
+
+    <div class="dash">
+      <!-- left -->
+      <div class="col">
+        <div class="card glass rv">
+          <h3><span>Storm now</span><span class="tag hot" id="stageTag">Depression</span></h3>
+          <div class="name">BOB-26 <span style="color:rgb(var(--fg)/.4)">(demo)</span></div>
+          <div class="kv">
+            <div><span class="mono">Wind</span><b id="kvWind">35 kt</b></div>
+            <div><span class="mono">Pressure</span><b id="kvPres">1000 hPa</b></div>
+            <div><span class="mono">Position</span><b id="kvPos" style="font-size:15px">11.2°N 88.6°E</b></div>
+            <div><span class="mono">Model used</span><b id="kvModel" style="font-size:15px">Early-stage</b></div>
+          </div>
+        </div>
+        <div class="card glass rv">
+          <h3><span>Why it is a cyclone</span><span>91%</span></h3>
+          <ul class="checks" id="checks"></ul>
+        </div>
+        <div class="card glass rv">
+          <h3><span>Satellite sources</span><span>tap to switch</span></h3>
+          <div class="chips" id="chips"></div>
+          <p class="note">Each source has a quality score. Poor pictures count for less. Turn one off and watch confidence drop.</p>
+        </div>
+      </div>
+
+      <!-- centre -->
+      <div class="card glass mapcard rv">
+        <div class="maptop">
+          <span class="mono live">Bay of Bengal · demo scenario</span>
+          <span class="mono">Orange cone = where it could be</span>
+        </div>
+        <canvas id="map" aria-label="Map showing predicted cyclone track and uncertainty cone"></canvas>
+        <div class="ctrl">
+          <button class="play" id="play" aria-label="Play forecast">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" id="playIcon"><path d="M4 2.5v11l9-5.5z"/></svg>
+          </button>
+          <input type="range" id="slider" min="0" max="72" value="0" step="1" aria-label="Forecast hours">
+          <div class="hz" id="hz">+0h</div>
+        </div>
+      </div>
+
+      <!-- right -->
+      <div class="col">
+        <div class="alert rv" id="alert">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>
+          <div><b id="alertT">Watch</b><p id="alertP">Storm is forming. Keep watching.</p></div>
+        </div>
+        <div class="card glass rv">
+          <h3><span>How sure are we</span><span id="confNum">96%</span></h3>
+          <div class="big" id="conf">96<small>%</small></div>
+          <div class="bar"><i id="confBar" style="width:96%"></i></div>
+          <p class="note">Confidence goes down the further we look ahead, and when satellite pictures are poor.</p>
+        </div>
+        <div class="card glass rv">
+          <h3><span>AI + physics mix</span><span id="mixNum"></span></h3>
+          <div class="split"><i id="mixAI" style="background:rgb(var(--fg)/.85)"></i><i id="mixPh" style="background:rgb(var(--accent))"></i></div>
+          <div style="display:flex;justify-content:space-between" class="mono"><span id="mixAIl">AI</span><span id="mixPhl">Physics</span></div>
+          <p class="note">Physics keeps the AI path realistic, more so when we look further ahead.</p>
+        </div>
+        <div class="card glass rv">
+          <h3><span>Forecast table</span></h3>
+          <table id="tbl"><thead><tr><th>Time</th><th>Wind</th><th>Sure</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="novelty" style="background:linear-gradient(180deg,transparent,rgb(77 48 25/.18))">
+  <div class="wrap">
+    <div class="eyebrow mono rv">02 / What is new</div>
+    <h2 class="rv">Five ideas that <em>set us apart.</em></h2>
+    <p class="lede rv">Not just "AI predicts cyclones". We turn a prediction into something a decision-maker can use.</p>
+    <div class="bands" id="bands">
+      <article class="band b1 rv" tabindex="0" aria-label="Many satellites, one picture"><span class="mono">01</span><div><h4>Many satellites, one picture</h4><p>We join INSAT data, other satellite data, weather data and old cyclone tracks. Bad pictures get less weight, good pictures get more.</p><div class="hex">#4D3019</div></div></article>
+      <article class="band b2 rv" tabindex="0" aria-label="AI + physics together"><span class="mono">02</span><div><h4>AI + physics together</h4><p>AI learns patterns. Physics keeps the path realistic. So the forecast is not a black box.</p><div class="hex">#E8DDCB</div></div></article>
+      <article class="band b3 rv" tabindex="0" aria-label="Track and strength, together"><span class="mono">03</span><div><h4>Track and strength, together</h4><p>Where it goes and how strong it gets are linked, so one helps the other. A stronger storm can also mean a wider cone.</p><div class="hex">#0E0805</div></div></article>
+      <article class="band b4 rv" tabindex="0" aria-label="Honest uncertainty"><span class="mono">04</span><div><h4>Honest uncertainty</h4><p>We show a cone, not a single line. Confidence changes with time ahead and with how well the models agree.</p><div class="hex">#CBB594</div></div></article>
+      <article class="band b5 rv" tabindex="0" aria-label="Explains itself, warns early"><span class="mono">05</span><div><h4>Explains itself, warns early</h4><p>We show why it is a cyclone, and we raise an alert when a storm may strengthen very fast, before it peaks.</p><div class="hex">#9E8970</div></div></article>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow mono rv">03 / How it works</div>
+    <h2 class="rv">From satellite to <em>alert, in six steps.</em></h2>
+    <div class="flow">
+      <div class="step glass rv"><span class="mono">Step 1</span><b>Collect satellite and weather data</b></div>
+      <div class="step glass rv"><span class="mono">Step 2</span><b>Check picture quality, set weights</b></div>
+      <div class="step glass rv"><span class="mono">Step 3</span><b>Detect the cyclone and explain why</b></div>
+      <div class="step glass rv"><span class="mono">Step 4</span><b>Predict track and strength</b></div>
+      <div class="step glass rv"><span class="mono">Step 5</span><b>Mix with physics, add the cone</b></div>
+      <div class="step glass rv"><span class="mono">Step 6</span><b>Show confidence and send alert</b></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><div class="mono">Smart India Hackathon 2026</div><div style="margin-top:6px;color:rgb(var(--fg)/.6)">Problem Statement SIH26070 · Ministry of Earth Sciences</div></div>
+    <div class="mono">Demo data only. Not for real forecasting.</div>
+    <div style="display:flex;gap:6px" aria-label="Colour palette"><i style="width:28px;height:28px;border-radius:50%;background:#4D3019"></i><i style="width:28px;height:28px;border-radius:50%;background:#E8DDCB"></i><i style="width:28px;height:28px;border-radius:50%;background:#CBB594"></i><i style="width:28px;height:28px;border-radius:50%;background:#9E8970"></i></div>
+  </div>
+  <div class="mega" aria-hidden="true">cyclonetrack</div>
+</footer>
+
+<script>
+document.documentElement.classList.add('js');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+/* ---------- HERO STORM (spiral particles) ---------- */
+(function(){
+  const c = $('storm'), x = c.getContext('2d');
+  let W, H, P = [], t0 = performance.now();
+  const ARMS = 6, N = 6500;
+  function size(){ const d = Math.min(devicePixelRatio||1, 2); W = c.clientWidth; H = c.clientHeight; c.width = W*d; c.height = H*d; x.setTransform(d,0,0,d,0,0); }
+  function seed(){
+    P = [];
+    for(let i=0;i<N;i++){
+      const r = 0.07 + Math.pow(Math.random(),0.75)*0.93;
+      P.push({arm:i%ARMS, r, j:(Math.random()-.5)*(0.16+r*.38), s:Math.random()*1.8+.6, a:Math.random()});
+    }
+  }
+  function draw(now){
+    const t = RM ? 4 : (now - t0)/1000;
+    x.clearRect(0,0,W,H);
+    const cx = W/2, cy = H/2, R = W*0.47;
+    for(const p of P){
+      const k = 3.1;
+      const spin = t * 0.22 / Math.pow(p.r, .55);
+      const ang = p.arm*(Math.PI*2/ARMS) + k*Math.log(p.r) + spin + p.j;
+      const rr = p.r*R;
+      const px = cx + Math.cos(ang)*rr, py = cy + Math.sin(ang)*rr*0.92;
+      const al = Math.min(1,(1.05 - p.r*0.55) * (0.4 + p.a*0.6));
+      x.fillStyle = `rgba(232,221,203,${al})`;
+      x.fillRect(px, py, p.s, p.s);
+    }
+    const g = x.createRadialGradient(cx,cy,0,cx,cy,R*.1);
+    g.addColorStop(0,'rgba(14,8,5,1)'); g.addColorStop(.7,'rgba(14,8,5,.9)'); g.addColorStop(1,'rgba(14,8,5,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(cx,cy,R*.1,0,7); x.fill();
+    if(!RM) requestAnimationFrame(draw);
+  }
+  size(); seed(); requestAnimationFrame(draw);
+  addEventListener('resize', ()=>{ size(); if(RM) draw(0); });
+})();
+
+/* ---------- DEMO DATA ---------- */
+const H_PTS = [0,6,12,24,36,48,60,72];
+const LON   = [88.6,88.2,87.8,87.2,86.7,86.3,86.0,85.9];
+const LAT   = [11.2,12.0,12.9,14.8,16.4,17.9,19.0,19.6];
+const WIND  = {0:35,6:38,12:46,24:60,36:78,48:98,60:96,72:92};
+const WH = Object.keys(WIND).map(Number);
+const PRES = [[0,1000],[6,998],[12,994],[24,988],[48,970],[72,974]];
+function lerpArr(hs, vs, h){
+  if(h<=hs[0]) return vs[0];
+  for(let i=1;i<hs.length;i++){ if(h<=hs[i]){ const f=(h-hs[i-1])/(hs[i]-hs[i-1]); return vs[i-1]+(vs[i]-vs[i-1])*f; } }
+  return vs[vs.length-1];
+}
+const pos = h => [lerpArr(H_PTS,LON,h), lerpArr(H_PTS,LAT,h)];
+const wind = h => lerpArr(WH, WH.map(k=>WIND[k]), h);
+const pres = h => lerpArr(PRES.map(a=>a[0]), PRES.map(a=>a[1]), h);
+const coneR = h => 0.35 + 0.032*h;
+function stage(w){
+  if(w<28) return 'Depression';
+  if(w<34) return 'Deep Depression';
+  if(w<48) return 'Cyclonic Storm';
+  if(w<64) return 'Severe Cyclonic Storm';
+  if(w<90) return 'Very Severe Cyclonic Storm';
+  if(w<120) return 'Extremely Severe Cyclonic Storm';
+  return 'Super Cyclonic Storm';
+}
+function modelFor(w){ return w<34 ? 'Early-stage' : w<64 ? 'Development' : 'High-intensity'; }
+
+/* sources (quality 0-1, importance) */
+const SRC = [
+  {n:'INSAT-3DR infrared', q:.94, w:.32, on:true},
+  {n:'INSAT-3D water vapour', q:.88, w:.18, on:true},
+  {n:'Other satellite winds', q:.81, w:.20, on:true},
+  {n:'Sea heat and weather', q:.90, w:.18, on:true},
+  {n:'Old cyclone tracks', q:.97, w:.12, on:true}
+];
+function srcFactor(){
+  const all = SRC.reduce((a,s)=>a+s.q*s.w,0);
+  const act = SRC.filter(s=>s.on).reduce((a,s)=>a+s.q*s.w,0);
+  return .78 + .22*(act/all);
+}
+const confAt = h => Math.max(35, (96 - 0.43*h) * srcFactor());
+
+/* ---------- CHECKS ---------- */
+const CH = [['Closed circulation',96],['Strong heat difference',93],['Steady storm clouds',90],['Low centre pressure',88],['Organised cloud shape',89]];
+$('checks').innerHTML = CH.map(([t,v])=>`<li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg><span>${t}</span><em>${v}%</em></li>`).join('');
+[...$('checks').children].forEach((li,i)=>li.style.transitionDelay=(i*120)+'ms');
+
+/* ---------- CHIPS ---------- */
+function drawChips(){
+  $('chips').innerHTML = SRC.map((s,i)=>`<button class="chip ${s.on?'':'off'}" data-i="${i}" aria-pressed="${s.on}">${s.n}<small>QUALITY ${Math.round(s.q*100)}</small></button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    const s = SRC[+b.dataset.i];
+    if(s.on && SRC.filter(z=>z.on).length===1) return;
+    s.on = !s.on; drawChips(); update();
+  });
+}
+drawChips();
+
+/* ---------- MAP ---------- */
+const mc = $('map'), mx = mc.getContext('2d');
+const LON0=76, LON1=99, LAT0=4, LAT1=26;
+let MW=0, MH=0;
+function sizeMap(){ const d=Math.min(devicePixelRatio||1,2); MW=mc.clientWidth; MH=mc.clientHeight; mc.width=MW*d; mc.height=MH*d; mx.setTransform(d,0,0,d,0,0); }
+const px = (lo,la)=>[(lo-LON0)/(LON1-LON0)*MW, (LAT1-la)/(LAT1-LAT0)*MH];
+const LAND = [[67,29],[67,23.5],[68.5,23.5],[70,21],[72.6,21],[72.8,19],[73,17],[74.8,12.9],[76.3,9.9],[77.5,8.1],[78.2,8.8],[79.8,10.3],[80.2,13.1],[80.1,15.8],[81.8,16.9],[83.3,17.7],[85,19.7],[86.7,20.5],[87,21.5],[88.1,21.7],[89,22],[91,22.5],[92,21],[93,19.5],[94.3,17],[94.5,16],[97.6,16.5],[98.5,12],[98.3,8],[100,6.5],[100,29]];
+const SL = [[79.8,9.5],[81.8,7.5],[81.2,6],[80,6],[79.8,8]];
+const CITIES = [['Chennai',80.27,13.08],['Visakhapatnam',83.2,17.7],['Puri',85.83,19.8],['Kolkata',88.36,22.57]];
+function poly(pts){ mx.beginPath(); pts.forEach(([a,b],i)=>{ const [X,Y]=px(a,b); i?mx.lineTo(X,Y):mx.moveTo(X,Y); }); mx.closePath(); }
+let spin = 0;
+function drawMap(h){
+  mx.clearRect(0,0,MW,MH);
+  // grid
+  mx.strokeStyle='rgba(232,221,203,.05)'; mx.lineWidth=1; mx.fillStyle='rgba(232,221,203,.28)'; mx.font='10px JetBrains Mono, monospace';
+  for(let lo=80;lo<=95;lo+=5){ const [X]=px(lo,0); mx.beginPath(); mx.moveTo(X,0); mx.lineTo(X,MH); mx.stroke(); mx.fillText(lo+'°E',X+4,MH-8); }
+  for(let la=5;la<=25;la+=5){ const [,Y]=px(0,la); mx.beginPath(); mx.moveTo(0,Y); mx.lineTo(MW,Y); mx.stroke(); mx.fillText(la+'°N',6,Y-5); }
+  // land
+  poly(LAND); mx.fillStyle='#2a1a0f'; mx.fill(); mx.strokeStyle='rgba(232,221,203,.22)'; mx.stroke();
+  poly(SL); mx.fill(); mx.stroke();
+  // cone (union of circles)
+  const sc = MW/(LON1-LON0);
+  mx.beginPath();
+  for(let k=0;k<=72;k++){ const [lo,la]=pos(k), [X,Y]=px(lo,la), r=coneR(k)*sc; mx.moveTo(X+r,Y); mx.arc(X,Y,r,0,Math.PI*2); }
+  mx.fillStyle='rgba(210,105,58,.10)'; mx.fill();
+  mx.beginPath();
+  for(let k=0;k<=h;k++){ const [lo,la]=pos(k), [X,Y]=px(lo,la), r=coneR(k)*sc; mx.moveTo(X+r,Y); mx.arc(X,Y,r,0,Math.PI*2); }
+  mx.fillStyle='rgba(210,105,58,.16)'; mx.fill();
+  // future dashed track
+  mx.setLineDash([5,6]); mx.strokeStyle='rgba(232,221,203,.4)'; mx.lineWidth=1.5; mx.beginPath();
+  for(let k=0;k<=72;k++){ const [X,Y]=px(...pos(k)); k?mx.lineTo(X,Y):mx.moveTo(X,Y); } mx.stroke(); mx.setLineDash([]);
+  // past track
+  mx.strokeStyle='#E8DDCB'; mx.lineWidth=2.2; mx.beginPath();
+  for(let k=0;k<=h;k++){ const [X,Y]=px(...pos(k)); k?mx.lineTo(X,Y):mx.moveTo(X,Y); } mx.stroke();
+  // time dots
+  H_PTS.forEach(k=>{ const [X,Y]=px(...pos(k)); mx.fillStyle = k<=h?'#E8DDCB':'#0E0805'; mx.strokeStyle='rgba(232,221,203,.6)'; mx.lineWidth=1.2; mx.beginPath(); mx.arc(X,Y,3.5,0,7); mx.fill(); mx.stroke();
+    if(k>0){ mx.fillStyle='rgba(232,221,203,.55)'; mx.font='10px JetBrains Mono, monospace'; mx.fillText('+'+k+'h',X+9,Y+3); } });
+  // cities
+  CITIES.forEach(([n,lo,la])=>{ const [X,Y]=px(lo,la); mx.fillStyle='rgba(232,221,203,.7)'; mx.fillRect(X-2,Y-2,4,4); mx.fillStyle='rgba(232,221,203,.5)'; mx.font='11px Inter, sans-serif'; mx.fillText(n,X-(n==='Chennai'?0:0)-38+ (n==='Chennai'?38:0),Y-9); });
+  // storm marker (mini spiral)
+  const [lo,la]=pos(h), [X,Y]=px(lo,la), w=wind(h), R=11+w*.22;
+  for(let a=0;a<4;a++){
+    mx.strokeStyle=`rgba(240,244,248,${.75-a*.1})`; mx.lineWidth=1.6; mx.beginPath();
+    for(let i=0;i<=26;i++){ const r=R*(i/26), ang=a*Math.PI/2 + i*.2 + spin; const xx=X+Math.cos(ang)*r, yy=Y+Math.sin(ang)*r; i?mx.lineTo(xx,yy):mx.moveTo(xx,yy); }
+    mx.stroke();
+  }
+  mx.fillStyle='#d2693a'; mx.beginPath(); mx.arc(X,Y,3,0,7); mx.fill();
+}
+
+/* ---------- UPDATE UI ---------- */
+function update(){
+  const h = +$('slider').value, w = wind(h), p = pres(h), [lo,la] = pos(h), cf = confAt(h);
+  $('hz').textContent = '+'+h+'h';
+  $('kvWind').textContent = Math.round(w)+' kt';
+  $('kvPres').textContent = Math.round(p)+' hPa';
+  $('kvPos').textContent = la.toFixed(1)+'°N '+lo.toFixed(1)+'°E';
+  $('kvModel').textContent = modelFor(w);
+  $('stageTag').textContent = stage(w);
+  $('conf').innerHTML = Math.round(cf)+'<small>%</small>';
+  $('confNum').textContent = Math.round(cf)+'%';
+  $('confBar').style.width = cf+'%';
+  const ai = Math.round((0.75 - 0.0042*h)*100), ph = 100-ai;
+  $('mixAI').style.width = ai+'%'; $('mixPh').style.width = ph+'%';
+  $('mixAIl').textContent = 'AI '+ai+'%'; $('mixPhl').textContent = 'Physics '+ph+'%';
+  // rapid intensification: gain of 30+ kt in 24h
+  const gain = w - wind(Math.max(0,h-24));
+  const ri = gain >= 30;
+  const al = $('alert');
+  al.classList.toggle('ri', ri);
+  al.querySelector('svg').style.color = ri ? 'rgb(var(--accent))' : 'rgb(var(--fg)/.5)';
+  if(h>=66){ $('alertT').textContent='Landfall zone: Odisha coast'; $('alertP').textContent='Near Puri and Paradip. Winds about '+Math.round(w)+' kt. Move people from low areas.'; al.classList.add('ri'); al.querySelector('svg').style.color='rgb(var(--accent))'; }
+  else if(ri){ $('alertT').textContent='Rapid strengthening likely'; $('alertP').textContent='Wind may rise by '+Math.round(gain)+' kt in 24 hours. Early warning is on.'; }
+  else { $('alertT').textContent = h<12 ? 'Watch' : 'Strengthening slowly'; $('alertP').textContent = h<12 ? 'Storm is forming. Keep watching.' : 'No very fast growth yet. Next check in 6 hours.'; }
+  // table
+  const rows = [0,6,12,24,48,72];
+  const selIdx = rows.reduce((a,r,i)=> r<=h ? i : a, 0);
+  $('tbl').querySelector('tbody').innerHTML = rows.map((r,i)=>`<tr class="${i===selIdx?'sel':''}"><td>+${r}h</td><td>${Math.round(wind(r))} kt</td><td>${Math.round(confAt(r))}%</td></tr>`).join('');
+  drawMap(h);
+}
+
+/* ---------- CONTROLS ---------- */
+let timer = null;
+const slider = $('slider');
+slider.addEventListener('input', update);
+function setPlay(on){
+  $('playIcon').innerHTML = on ? '<path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/>' : '<path d="M4 2.5v11l9-5.5z"/>';
+  $('play').setAttribute('aria-label', on ? 'Pause forecast' : 'Play forecast');
+}
+$('play').onclick = ()=>{
+  if(timer){ clearInterval(timer); timer=null; setPlay(false); return; }
+  if(+slider.value>=72) slider.value=0;
+  setPlay(true);
+  timer = setInterval(()=>{ slider.value = +slider.value+1; update(); if(+slider.value>=72){ clearInterval(timer); timer=null; setPlay(false); } }, 130);
+};
+
+/* storm marker spin */
+(function loop(){ spin += .03; if(!RM && mc.isConnected && MW) drawMap(+slider.value); if(!RM) requestAnimationFrame(loop); })();
+
+addEventListener('resize', ()=>{ sizeMap(); update(); });
+sizeMap(); update();
+if(document.fonts) document.fonts.ready.then(()=>{ sizeMap(); update(); });
+
+/* ---------- REVEAL ---------- */
+const io = new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){ e.target.classList.add('in'); if(e.target.querySelector('#checks')) $('checks').classList.add('on'); io.unobserve(e.target); }
+}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const bands=[...document.querySelectorAll('.band')];
+function openBand(b){ bands.forEach(x=>x.classList.toggle('open',x===b)); }
+bands.forEach(b=>{ b.addEventListener('mouseenter',()=>{ if(matchMedia('(hover:hover)').matches) openBand(b); }); b.addEventListener('click',()=>openBand(b)); b.addEventListener('focus',()=>openBand(b)); });
+openBand(bands[0]);
+setTimeout(()=>{ $('checks').classList.add('on'); },1200);
+</script>
+</body>
+</html>
