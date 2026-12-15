@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en"> <!-- VIVA: html = root element -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Our Team | CycloneTrack AI</title>
+<title>Our Team | CycloneTrack AI</title> <!-- VIVA: title = text on the browser tab -->
 <meta name="description" content="Team behind CycloneTrack AI: K.M. Adhitya and Abhinav Balaji. SIH26070, Ministry of Earth Sciences.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 html,body{background:#0E0805;margin:0}
-:root{--bg:14 8 5;--fg:232 221 203;--accent:210 105 58;--serif:'Instrument Serif',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1)}
+:root{--bg:14 8 5;--fg:232 221 203;--accent:210 105 58;--serif:'Instrument Serif',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1)} /* VIVA: CSS VARIABLES: palette stored once */
 *{box-sizing:border-box}
 html{overflow-x:clip}
 body{color:rgb(var(--fg));font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
@@ -31,13 +31,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .pill.solid:hover{background:#fff}
 .pill.solid i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#0E0805;color:#fff;font-style:normal;font-size:12px;transition:transform .25s}
 .pill.solid:hover i{transform:translateX(2px)}
-main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(20px,5vw,64px) clamp(48px,7vw,96px)}
+main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(20px,5vw,64px) clamp(48px,7vw,96px)} /* VIVA: main = main content area */
 .eyebrow{display:flex;align-items:center;gap:14px;margin-bottom:22px}
 .eyebrow::before{content:"";width:32px;height:1px;background:rgb(var(--fg)/.4)}
 h1{font-weight:400;font-size:clamp(52px,10vw,150px);line-height:.92;letter-spacing:-.045em;margin:0 0 22px}
 h1 em{font-family:var(--serif);font-style:italic;color:rgb(var(--fg)/.55);letter-spacing:-.04em}
 .lede{max-width:34rem;color:rgb(var(--fg)/.62);font-weight:300;font-size:clamp(15px,1.5vw,18px);margin:0}
-.team{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:clamp(36px,5vw,64px)}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:clamp(36px,5vw,64px)} /* VIVA: CSS GRID: two member cards side by side */
 .member{position:relative;border-radius:28px;padding:clamp(22px,3vw,34px);min-height:clamp(260px,32vw,400px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:#0E0805}
 .member.m1{background:#E8DDCB}
 .member.m2{background:#CBB594}
@@ -51,37 +51,37 @@ h1 em{font-family:var(--serif);font-style:italic;color:rgb(var(--fg)/.55);letter
 footer{max-width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:24px clamp(20px,5vw,64px) max(28px,env(safe-area-inset-bottom));border-top:1px solid rgba(232,221,203,.1)}
 .dots{display:flex;gap:6px}
 .dots i{width:24px;height:24px;border-radius:50%;display:block}
-.in{opacity:0;transform:translateY(24px);animation:up .9s var(--ease) forwards}
+.in{opacity:0;transform:translateY(24px);animation:up .9s var(--ease) forwards} /* VIVA: page-load animation class */
 @keyframes up{to{opacity:1;transform:none}}
 @media(max-width:860px){.facts{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){
+@media(max-width:640px){ /* VIVA: RESPONSIVE: phone layout */
   .team{grid-template-columns:1fr}
   .facts{grid-template-columns:1fr}
   .actions .pill{width:100%;justify-content:center}
   header .pill{padding:10px 16px}
 }
-@media(prefers-reduced-motion:reduce){.in{animation:none;opacity:1;transform:none}.pill,.pill.solid i{transition:none}}
+@media(prefers-reduced-motion:reduce){.in{animation:none;opacity:1;transform:none}.pill,.pill.solid i{transition:none}} /* VIVA: ACCESSIBILITY: removes animation */
 </style>
 </head>
-<body>
-<div class="grain" aria-hidden="true"></div>
+<body> <!-- VIVA: body = everything the user sees -->
+<div class="grain" aria-hidden="true"></div> <!-- VIVA: div = generic box; decorative overlay -->
 <div class="strip5" aria-hidden="true"></div>
 
-<header>
+<header> <!-- VIVA: header = top bar (semantic tag) -->
   <a class="logo" href="index.html">CycloneTrack<sup>AI</sup></a>
-  <a class="pill ghost" href="index.html#live">Back to dashboard</a>
+  <a class="pill ghost" href="index.html#live">Back to dashboard</a> <!-- VIVA: a = link back to the dashboard -->
 </header>
 
-<main>
+<main> <!-- VIVA: main = main content of the page (only in team.html) -->
   <div class="eyebrow mono in" style="animation-delay:.05s">SIH26070 · Ministry of Earth Sciences</div>
-  <h1 class="in" style="animation-delay:.12s">Meet <em>our team.</em></h1>
-  <p class="lede in" style="animation-delay:.22s">Two members building CycloneTrack AI: satellite-based cyclone detection with track, strength and uncertainty.</p>
+  <h1 class="in" style="animation-delay:.12s">Meet <em>our team.</em></h1> <!-- VIVA: h1 = main heading; em = italic words -->
+  <p class="lede in" style="animation-delay:.22s">Two members building CycloneTrack AI: satellite-based cyclone detection with track, strength and uncertainty.</p> <!-- VIVA: p = paragraph -->
 
-  <section class="team" aria-label="Team members">
-    <article class="member m1 in" style="animation-delay:.32s">
+  <section class="team" aria-label="Team members"> <!-- VIVA: section = team block; aria-label names it for screen readers -->
+    <article class="member m1 in" style="animation-delay:.32s"> <!-- VIVA: article = one self-contained team card -->
       <span class="ini" aria-hidden="true">KA</span>
       <span class="mono">Team member 01</span>
-      <h2>K.M. Adhitya</h2>
+      <h2>K.M. Adhitya</h2> <!-- VIVA: h2 = sub-heading -->
     </article>
     <article class="member m2 in" style="animation-delay:.42s">
       <span class="ini" aria-hidden="true">AB</span>
@@ -90,8 +90,8 @@ footer{max-width:100%;display:flex;justify-content:space-between;align-items:cen
     </article>
   </section>
 
-  <section class="facts in" style="animation-delay:.55s" aria-label="Project details">
-    <div class="fact"><span class="mono">Project</span><b>CycloneTrack AI</b></div>
+  <section class="facts in" style="animation-delay:.55s" aria-label="Project details"> <!-- VIVA: section = project facts -->
+    <div class="fact"><span class="mono">Project</span><b>CycloneTrack AI</b></div> <!-- VIVA: div = fact box; span = label; b = bold value -->
     <div class="fact"><span class="mono">Problem statement</span><b>SIH26070</b></div>
     <div class="fact"><span class="mono">Ministry</span><b>Ministry of Earth Sciences</b></div>
     <div class="fact"><span class="mono">Event</span><b>Smart India Hackathon 2026</b></div>
@@ -103,7 +103,7 @@ footer{max-width:100%;display:flex;justify-content:space-between;align-items:cen
   </div>
 </main>
 
-<footer>
+<footer> <!-- VIVA: footer = bottom area (semantic tag) -->
   <span class="mono">Demo data only. Not for real forecasting.</span>
   <div class="dots" aria-hidden="true"><i style="background:#4D3019"></i><i style="background:#E8DDCB"></i><i style="background:#CBB594"></i><i style="background:#9E8970"></i></div>
 </footer>
